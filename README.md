@@ -9,13 +9,22 @@ The orders are fake and come from a small Python script.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A[producer.py] --> B[(Kafka topic: orders)]
-    B --> C[Flink SQL job 1<br/>1-minute tumbling window]
-    B --> D[Flink SQL job 2<br/>amount > 15,000]
-    C --> E[category_revenue CSV]
-    D --> F[high_value_alerts CSV]
+```text
+                 producer.py  (fake orders)
+                      |
+                      v
+             Kafka topic: orders
+                      |
+          +-----------+-----------+
+          |                       |
+          v                       v
+   Flink SQL job 1         Flink SQL job 2
+   revenue per category    orders above 15,000
+   every 1 minute          flagged on arrival
+          |                       |
+          v                       v
+   category_revenue        high_value_alerts
+        (CSV)                   (CSV)
 ```
 
 ## Tech stack
